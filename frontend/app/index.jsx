@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -15,6 +16,7 @@ import { useUserContext } from '../hooks/useUserContext'
 import { useEffect } from 'react'
 import { useLogout } from '../hooks/useLogout'
 import ThemedLoader from '../components/ThemedLoader'
+import { useSocialLogin } from '../hooks/useSocialLogin'
 
 const Landing = () => {
   const colorScheme = useColorScheme()
@@ -22,6 +24,14 @@ const Landing = () => {
   const { user, authChecked } = useUserContext()
   const router = useRouter()
   const { isLoading } = useLogout()
+  const {
+    loginWithGoogle,
+    loginWithApple,
+    googleAvailable,
+    appleAvailable,
+    loadingProvider,
+    error: socialError,
+  } = useSocialLogin()
 
   useEffect(() => {
     if (authChecked && user) {
@@ -46,19 +56,47 @@ const Landing = () => {
 
       {/* ---------- Buttons ---------- */}
 
-      <TouchableOpacity style={styles.googleButton}>
-        <Text style={styles.googleText}>
-          <Ionicons name="logo-google" size={23} color={'#000000'} />
-          {'  '}Continue with Google
-        </Text>
-      </TouchableOpacity>
+      {/* Each button only appears where that sign-in actually works
+          (see lib/socialSignIn.js), so a demo never shows a dead button. */}
+      {googleAvailable && (
+        <TouchableOpacity
+          style={[styles.googleButton, loadingProvider && styles.disabled]}
+          onPress={loginWithGoogle}
+          disabled={loadingProvider !== null}
+          accessibilityRole="button"
+          accessibilityLabel="Continue with Google"
+        >
+          {loadingProvider === 'Google' ? (
+            <ActivityIndicator color="#000000" />
+          ) : (
+            <Text style={styles.googleText}>
+              <Ionicons name="logo-google" size={23} color={'#000000'} />
+              {'  '}Continue with Google
+            </Text>
+          )}
+        </TouchableOpacity>
+      )}
 
-      <TouchableOpacity style={styles.appleButton}>
-        <Text style={styles.appleText}>
-          <Ionicons name="logo-apple" size={24} color={'#FFFFFF'} />
-          {'  '}Continue with Apple
-        </Text>
-      </TouchableOpacity>
+      {appleAvailable && (
+        <TouchableOpacity
+          style={[styles.appleButton, loadingProvider && styles.disabled]}
+          onPress={loginWithApple}
+          disabled={loadingProvider !== null}
+          accessibilityRole="button"
+          accessibilityLabel="Continue with Apple"
+        >
+          {loadingProvider === 'Apple' ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.appleText}>
+              <Ionicons name="logo-apple" size={24} color={'#FFFFFF'} />
+              {'  '}Continue with Apple
+            </Text>
+          )}
+        </TouchableOpacity>
+      )}
+
+      {socialError && <Text style={styles.error}>{socialError}</Text>}
 
       <TouchableOpacity style={styles.emailButton}>
         <Text
@@ -184,5 +222,16 @@ const styles = StyleSheet.create({
   login: {
     textAlign: 'center',
     fontSize: 15,
+  },
+
+  disabled: {
+    opacity: 0.6,
+  },
+
+  error: {
+    color: 'red',
+    textAlign: 'center',
+    marginHorizontal: 25,
+    marginBottom: 14,
   },
 })

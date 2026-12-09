@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useState } from 'react'
 import { useUserContext } from './useUserContext'
 import { useWorkoutsContext } from './useWorkoutsContext'
+import { signOutOfGoogle } from '../lib/socialSignIn'
 
 export const useLogout = () => {
   const { dispatch } = useUserContext()
@@ -12,6 +13,7 @@ export const useLogout = () => {
     setIsLoading(true)
     try {
       await AsyncStorage.removeItem('user')
+      await signOutOfGoogle()
       dispatch({ type: 'LOGOUT' })
       workoutsDispatch({ type: 'SET_WORKOUTS', payload: null })
     } finally {
